@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhysicsForge — editor e simulador de física 2D para jogos de plataforma</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14102b;color:#f1eaff}
+  header{display:flex;align-items:center;gap:14px;padding:16px 20px;background:#201640;border-bottom:3px solid #37e0c8;flex-wrap:wrap}
+  #mascot{width:48px;height:48px;image-rendering:pixelated;background:#2e1d57;border-radius:8px;padding:4px}
+  h1{margin:0;font-size:1.7rem} h1 .forge{color:#37e0c8}
+  .sub{opacity:.88;font-size:.95rem;margin-top:2px;max-width:960px}
+  main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+  main>*{min-width:0}
+  .full{grid-column:1/-1}
+  .card{background:#201640;border:1px solid #3d2a6b;border-radius:12px;padding:14px;margin-bottom:16px}
+  .card h2{margin:0 0 10px;font-size:1.05rem;color:#37e0c8}
+  label{display:block;font-size:.85rem;margin:10px 0 4px;opacity:.92}
+  input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid #4c3685;background:#14102b;color:#f1eaff;font:inherit;min-width:0}
+  button{background:#6d28d9;color:#fff;border:0;border-radius:8px;padding:9px 13px;cursor:pointer;font-size:.92rem}
+  button:hover{background:#7c3aed} button.sec{background:#3d2a6b} button.sec:hover{background:#4c3685}
+  button.destaque{background:#37e0c8;color:#04241e;font-weight:700} button.destaque:hover{background:#5eead4}
+  button.perigo{background:#8c3b4e} button.perigo:hover{background:#a34a5f}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .row>*{flex:1 1 auto;min-width:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  #msg{min-height:1.4em;margin-top:10px;color:#ffd98a;overflow-wrap:anywhere}
+  .legenda{font-size:.8rem;opacity:.87;margin-top:8px;line-height:1.55}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #3d2a6b;flex-wrap:wrap}
+  .lista .txt{overflow-wrap:anywhere;min-width:0;font-size:.9rem;flex:1 1 160px}
+  .lista .botoes{display:flex;gap:5px;flex-wrap:wrap}
+  .mini{background:transparent;border:1px solid #4c3685;color:#e6dcff;padding:3px 8px;font-size:.82rem;border-radius:6px;cursor:pointer;white-space:nowrap}
+  .mini:hover{background:#3d2a6b} .mini.excluir:hover{background:#8c3b4e}
+  .vazio{opacity:.75;font-size:.9rem}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em;color:#ffd98a;overflow-wrap:anywhere}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{padding:7px 6px;border-bottom:1px solid #3d2a6b;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  th{color:#37e0c8;font-size:.8rem;white-space:nowrap}
+  #saida{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;line-height:1.45;white-space:pre;min-height:170px}
+  #impTexto{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;min-height:90px}
+  /* playground */
+  #playWrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+  #playground{width:100%;height:auto;display:block;background:#1a1238;border:1px solid #4c3685;border-radius:10px;image-rendering:pixelated;touch-action:none}
+  #hud{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hudBox{border:2px solid #4c3685;background:#14102b;border-radius:10px;padding:8px 10px;font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+  .hudBox small{display:block;opacity:.75;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em}
+  .hudBox.aceso{background:#37e0c8;color:#04241e;border-color:#37e0c8;font-weight:700}
+  #grafico{width:100%;height:auto;display:block;background:#14102b;border:1px solid #4c3685;border-radius:10px;margin-top:10px}
+  #toque{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  #toque button{flex:1 1 70px;padding:14px 6px;font-size:1rem;touch-action:none;user-select:none;-webkit-user-select:none}
+  /* parametros */
+  .param{border:1px solid #3d2a6b;border-radius:10px;padding:9px 11px;margin-top:9px;background:#1a1238}
+  .param .topo{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .param .nome{font-weight:700;font-size:.9rem}
+  .param .unidade{font-size:.72rem;opacity:.75}
+  .param .controles{display:flex;gap:8px;align-items:center;margin-top:6px}
+  .param input[type=range]{flex:1 1 auto;padding:0;accent-color:#37e0c8}
+  .param input[type=number]{flex:0 0 92px;width:92px;padding:6px}
+  .param .desc{font-size:.76rem;opacity:.82;margin-top:5px;line-height:1.45}
+  .toggle{display:flex;align-items:center;gap:9px;border:1px solid #3d2a6b;border-radius:10px;padding:10px 11px;margin-top:9px;background:#1a1238;cursor:pointer}
+  .toggle input{width:20px;height:20px;accent-color:#37e0c8;flex:0 0 auto}
+  .toggle .desc{font-size:.76rem;opacity:.82;display:block;margin-top:2px;line-height:1.45}
+  .grupoTitulo{margin:16px 0 2px;color:#cfc2ff;font-size:.95rem}
+  .grupoTitulo:first-child{margin-top:0}
+  /* modal de confirmacao de preset */
+  #modalPreset{display:none;position:fixed;inset:0;background:rgba(10,6,26,.78);z-index:50;align-items:center;justify-content:center;padding:16px}
+  #modalPreset.on{display:flex}
+  #modalPreset .caixa{background:#201640;border:2px solid #37e0c8;border-radius:14px;padding:18px;max-width:440px;width:100%}
+  #modalPreset h3{margin:0 0 8px;color:#37e0c8}
+  @media (max-width:900px){#playWrap{grid-template-columns:1fr}}
+  @media (max-width:820px){main{grid-template-columns:1fr}}
+  @media (max-width:480px){.grid2{grid-template-columns:1fr}h1{font-size:1.4rem}
+    .param input[type=number]{flex-basis:80px;width:80px}}
+</style>
+</head>
+<body>
+<header>
+  <canvas id="mascot" width="16" height="16" aria-label="Mascote Lia"></canvas>
+  <div>
+    <h1>Physics<span class="forge">Forge</span></h1>
+    <div class="sub">Editor e simulador de <b>física 2D</b> para jogos de plataforma — gravidade, corrida, pulo com <b>coyote time</b> e <b>buffer</b>, altura variável, pulo duplo, dash e wall-jump, com playground jogável, medições teóricas × medidas e exportação em JSON, JavaScript e Markdown.</div>
+  </div>
+</header>
+<main>
+  <section class="full">
+    <div class="card">
+      <h2>🧲 Conjunto de física</h2>
+      <div class="row" style="margin-top:0">
+        <div style="flex:2 1 220px"><label for="nomeConjunto" style="margin-top:0">Nome do conjunto</label><input id="nomeConjunto" type="text" placeholder="Ex.: Física do meu jogo"></div>
+        <div style="flex:0 1 auto;align-self:end"><button id="btnPreset" class="sec">📂 Exemplo: Física de Aurel</button></div>
+        <div style="flex:0 1 auto;align-self:end"><button id="btnBibliotecaSalvar">💾 Salvar na biblioteca</button></div>
+      </div>
+      <div class="row" aria-label="Presets de sensação">
+        <button class="sec" data-preset="classica">🕹 Plataforma clássica</button>
+        <button class="sec" data-preset="flutuante">🪶 Flutuante</button>
+        <button class="sec" data-preset="pesado">🎯 Pesado/preciso</button>
+        <button class="sec" data-preset="lua">🌙 Lua</button>
+      </div>
+      <div id="msg" role="status"></div>
+      <div class="legenda">A página abre com <b>“Física de Aurel”</b>, um <b>exemplo genérico</b> com valores equilibrados para brincar sem medo — <b>não é cânone</b> de nenhum jogo. Presets de sensação trocam <b>todos</b> os parâmetros de uma vez; se você tiver <b>editado algo manualmente</b> desde o último preset, a página <b>pede confirmação</b> antes de trocar (para não perder o ajuste). Tudo é salvo automaticamente neste navegador.</div>
+      <label>Biblioteca (conjuntos salvos neste navegador)</label>
+      <ul class="lista" id="bibliotecaLista"></ul>
+    </div>
+  </section>
+
+  <section class="full">
+    <div class="card" id="cardPlayground">
+      <h2>🎮 Playground jogável</h2>
+      <div id="playWrap">
+        <div>
+          <canvas id="playground" width="960" height="540" aria-label="Playground de física com a Lia"></canvas>
+          <div id="toque" aria-label="Controles de toque">
+            <button class="sec" data-toque="left" aria-label="Mover para a esquerda">◀</button>
+            <button class="sec" data-toque="right" aria-label="Mover para a direita">▶</button>
+            <button data-toque="jump" aria-label="Pular">⬆ Pular</button>
+            <button data-toque="dash" aria-label="Dash">💨 Dash</button>
+          </div>
+          <div class="row" style="max-width:420px">
+            <button id="btnReiniciar" class="sec">↺ Reiniciar posição</button>
+            <button id="btnPausar" class="sec">⏸ Pausar</button>
+          </div>
+        </div>
+        <div>
+          <div id="hud">
+            <div class="hudBox"><small>Velocidade X</small><span id="hudVx">0 px/s</span></div>
+            <div class="hudBox"><small>Velocidade Y</small><span id="hudVy">0 px/s</span></div>
+            <div class="hudBox" id="hudEstadoBox"><small>Estado</small><span id="hudEstado">chão</span></div>
+            <div class="hudBox"><small>FPS</small><span id="hudFps">—</span></div>
+            <div class="hudBox"><small>Moedas</small><span id="hudMoedas">0/1</span></div>
+            <div class="hudBox"><small>Quedas nos espinhos</small><span id="hudMortes">0</span></div>
+          </div>
+          <div id="cardGrafico">
+            <canvas id="grafico" width="540" height="300" aria-label="Gráfico da velocidade vertical e da altura"></canvas>
+            <div class="legenda">Gráfico ao vivo dos últimos ~4 s: <b style="color:#37e0c8">velocidade vertical</b> (px/s, negativo = subindo) e <b style="color:#f5b942">altura</b> acima do chão. A trajetória da Lia também fica desenhada no cenário como rastro de pontinhos.</div>
+          </div>
+        </div>
+      </div>
+      <div class="legenda">Controles: <b>setas ou WASD</b> movem, <b>Espaço ou Z</b> pula (soltar cedo corta o pulo, se a altura variável estiver ativa), <b>Shift ou X</b> dá dash. Encoste na <b>parede alta</b> da direita e pule para wall-jump (se ligado). Os <b>espinhos</b> reiniciam a posição e a <b>moeda</b> dourada é coletável. No celular, use os botões de toque. A simulação roda em <b>passo fixo de 1/120 s</b>, então o comportamento não depende do FPS.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card" id="cardParametros">
+      <h2>🎚 Parâmetros</h2>
+      <div id="parametros"></div>
+      <div class="legenda">Slider e número ficam <b>sincronizados</b>. Valores em <b>px</b>, <b>px/s</b>, <b>px/s²</b> e <b>segundos</b> — um bloco do cenário tem <b>32 px</b>. Mexer em qualquer parâmetro marca o conjunto como editado manualmente (presets passam a pedir confirmação) e já vale no playground e nas medições.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card" id="cardMedicoes">
+      <h2>📏 Medições: teórico × medido</h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Medida</th><th>Teórico (fórmula)</th><th>Medido (simulação)</th><th>Diferença</th></tr></thead>
+        <tbody id="tabelaMedicoes"></tbody>
+      </table></div>
+      <div class="legenda" id="legendaMedicoes"></div>
+    </div>
+    <div class="card">
+      <h2>🧭 Como ler a sensação</h2>
+      <div class="legenda" style="margin-top:0">
+        <b>Gravidade alta + pulo forte</b> = pulo curto e responsivo, queda rápida. <b>Gravidade de queda multiplicada</b> deixa a subida flutuante e a descida decidida (truque clássico de plataforma). <b>Coyote time</b> perdoa pular um instante depois de sair da borda; <b>buffer</b> perdoa apertar o pulo um instante antes de pousar — os dois juntos são o que faz o controle parecer “justo”. <b>Atrito</b> alto para na hora; baixo desliza como gelo. Compare os presets <b>Flutuante</b> e <b>Pesado/preciso</b> pulando no playground para sentir a diferença.
+      </div>
+    </div>
+  </section>
+
+  <section class="full">
+    <div class="card" id="cardExport">
+      <h2>⬇ Exportar / importar</h2>
+      <div class="grid2">
+        <div><label for="expFormato">Formato</label><select id="expFormato">
+          <option value="projeto">JSON do projeto (para reimportar aqui)</option>
+          <option value="simples">JSON simples de parâmetros</option>
+          <option value="js">Código JavaScript (constantes + passo de física)</option>
+          <option value="markdown">Tabela Markdown (parâmetros + medições)</option>
+        </select></div>
+        <div style="align-self:end"><div class="row" style="margin-top:0">
+          <button id="btnExportar" class="destaque">Gerar</button>
+          <button id="btnBaixar" class="sec">Baixar arquivo</button>
+          <button id="btnCopiar" class="sec">Copiar</button>
+        </div></div>
+      </div>
+      <label for="saida">Saída</label>
+      <textarea id="saida" readonly placeholder="Clique em Gerar…"></textarea>
+      <label for="impTexto">Importar JSON do projeto (cole aqui)</label>
+      <textarea id="impTexto" placeholder='{"app":"physicsforge","version":1,"name":"…","params":{…}}'></textarea>
+      <div class="row" style="max-width:320px"><button id="btnImportar">⬆ Importar projeto</button></div>
+      <div class="legenda">Importações inválidas são <b>recusadas sem trocar o conjunto atual</b>: JSON de outro app, arquivo que não é JSON, parâmetro faltando ou desconhecido, valor fora do intervalo permitido e tipo errado (texto onde vai número, número onde vai liga/desliga).</div>
+    </div>
+  </section>
+</main>
+
+<div id="modalPreset" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+  <div class="caixa">
+    <h3 id="modalTitulo">Aplicar preset?</h3>
+    <p id="modalTexto" class="legenda" style="font-size:.92rem"></p>
+    <div class="row">
+      <button id="modalConfirmar" class="destaque">Aplicar preset</button>
+      <button id="modalCancelar" class="sec">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmt=(v,casas=1)=>Number(v).toLocaleString("pt-BR",{minimumFractionDigits:casas,maximumFractionDigits:casas});
+
+/* ---------- mascote Lia (mesmo mapa da família Forge) ---------- */
+const LIA_COLORS={H:"#99293f",S:"#eaa886",E:"#2f6fd0",B:"#23232b",W:"#f5f5f5"};
+const LIA_MAP=["....HHHHHHHH....","...HHHHHHHHHH...","..HHHHHHHHHHHH..","..HHSSSSSSSSHH..","..HSSSSSSSSSSH..","..HSSESSSSESSH..","..HSSSSSSSSSSH..","...SSSSSSSSSS...","...SSSSSSSSSS...","....HHHHHHHH....","...HHHHHHHHHH...","..HHHHBBBBHHHH..","..HHHBBBBBBHHH..","..HHBBBBBBBBHH..","...BBBBBBBBBB...","...WW......WW..."];
+function drawLiaInto(c){const x=c.getContext("2d");x.clearRect(0,0,16,16);LIA_MAP.forEach((r,y)=>{for(let i=0;i<16;i++){const col=LIA_COLORS[r[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1);}}});}
+drawLiaInto($("mascot"));
+
+/* ---------- parâmetros ---------- */
+const PARAM_DEFS=[
+ {key:"gravity",grupo:"Gravidade e queda",nome:"Gravidade",min:200,max:4000,step:10,unidade:"px/s²",desc:"Aceleração que puxa para baixo. Alta = pulo curto e queda rápida; baixa = flutuante."},
+ {key:"fallGravityMult",grupo:"Gravidade e queda",nome:"Gravidade de queda (multiplicador)",min:1,max:3,step:0.05,unidade:"×",desc:"Multiplica a gravidade só enquanto cai (vy > 0). Acima de 1, a descida é mais decidida que a subida."},
+ {key:"terminalVelocity",grupo:"Gravidade e queda",nome:"Velocidade terminal",min:200,max:2000,step:10,unidade:"px/s",desc:"Teto da velocidade de queda: vy nunca passa deste valor."},
+ {key:"runSpeed",grupo:"Corrida",nome:"Velocidade de corrida",min:50,max:800,step:5,unidade:"px/s",desc:"Velocidade horizontal máxima correndo (sem dash)."},
+ {key:"accelGround",grupo:"Corrida",nome:"Aceleração no chão",min:200,max:8000,step:50,unidade:"px/s²",desc:"Quão rápido chega à velocidade de corrida pisando no chão."},
+ {key:"accelAir",grupo:"Corrida",nome:"Aceleração no ar",min:100,max:8000,step:50,unidade:"px/s²",desc:"Controle horizontal durante o pulo/queda. Baixa = trajetória mais balística."},
+ {key:"friction",grupo:"Corrida",nome:"Atrito (parada no chão)",min:0,max:8000,step:50,unidade:"px/s²",desc:"Desaceleração no chão sem apertar direção. Alto para na hora; 0 desliza para sempre."},
+ {key:"jumpVelocity",grupo:"Pulo",nome:"Força do pulo",min:200,max:1400,step:5,unidade:"px/s",desc:"Velocidade vertical inicial do pulo (para cima). Altura teórica = v²/(2g)."},
+ {key:"coyoteTime",grupo:"Pulo",nome:"Coyote time",min:0,max:0.3,step:0.01,unidade:"s",desc:"Janela após sair da borda em que o pulo ainda funciona, como se estivesse no chão."},
+ {key:"jumpBuffer",grupo:"Pulo",nome:"Buffer de pulo",min:0,max:0.3,step:0.01,unidade:"s",desc:"Se apertar pular até este tempo antes de pousar, o pulo sai assim que tocar o chão."},
+ {key:"jumpCutMult",grupo:"Pulo",nome:"Altura variável (corte ao soltar)",min:0.1,max:1,step:0.01,unidade:"×",desc:"Ao soltar o botão subindo, vy é multiplicado por este valor uma vez. 1 = sem corte; menor = pulinho mais baixo."},
+ {key:"doubleJump",grupo:"Pulo duplo e dash",nome:"Pulo duplo",tipo:"bool",desc:"Permite um segundo pulo no ar, depois do primeiro pulo (não vale ao só cair da borda)."},
+ {key:"doubleJumpVelocity",grupo:"Pulo duplo e dash",nome:"Força do pulo duplo",min:200,max:1400,step:5,unidade:"px/s",desc:"Velocidade vertical inicial do segundo pulo."},
+ {key:"dash",grupo:"Pulo duplo e dash",nome:"Dash",tipo:"bool",desc:"Impulso horizontal rápido, com a gravidade suspensa durante o dash."},
+ {key:"dashSpeed",grupo:"Pulo duplo e dash",nome:"Velocidade do dash",min:200,max:1600,step:10,unidade:"px/s",desc:"Velocidade horizontal durante o dash. Distância ≈ velocidade × duração."},
+ {key:"dashDuration",grupo:"Pulo duplo e dash",nome:"Duração do dash",min:0.05,max:0.5,step:0.01,unidade:"s",desc:"Quanto tempo o dash dura."},
+ {key:"dashCooldown",grupo:"Pulo duplo e dash",nome:"Recarga do dash",min:0,max:2,step:0.05,unidade:"s",desc:"Tempo de espera depois que o dash termina até poder dar outro."},
+ {key:"wallJump",grupo:"Pulo duplo e dash",nome:"Wall-jump",tipo:"bool",desc:"Pular encostado numa parede empurra para longe dela, para escalar paredes."}
+];
+const DEF_POR_KEY={}; PARAM_DEFS.forEach(d=>DEF_POR_KEY[d.key]=d);
+
+const PRESETS={
+ aurel:{nome:"Física de Aurel",desc:"exemplo equilibrado",params:{gravity:2000,fallGravityMult:1.6,terminalVelocity:900,runSpeed:320,accelGround:3000,accelAir:2000,friction:2600,jumpVelocity:760,coyoteTime:0.10,jumpBuffer:0.12,jumpCutMult:0.45,doubleJump:true,doubleJumpVelocity:680,dash:true,dashSpeed:720,dashDuration:0.16,dashCooldown:0.60,wallJump:true}},
+ classica:{nome:"Plataforma clássica",desc:"sensação retrô equilibrada",params:{gravity:1800,fallGravityMult:1.5,terminalVelocity:850,runSpeed:300,accelGround:2800,accelAir:1800,friction:2400,jumpVelocity:720,coyoteTime:0.08,jumpBuffer:0.10,jumpCutMult:0.50,doubleJump:false,doubleJumpVelocity:650,dash:true,dashSpeed:680,dashDuration:0.15,dashCooldown:0.70,wallJump:true}},
+ flutuante:{nome:"Flutuante",desc:"gravidade leve, ar generoso",params:{gravity:900,fallGravityMult:1.1,terminalVelocity:550,runSpeed:260,accelGround:1800,accelAir:1200,friction:1200,jumpVelocity:560,coyoteTime:0.12,jumpBuffer:0.14,jumpCutMult:0.60,doubleJump:true,doubleJumpVelocity:500,dash:true,dashSpeed:600,dashDuration:0.20,dashCooldown:0.80,wallJump:true}},
+ pesado:{nome:"Pesado/preciso",desc:"gravidade forte, coyote+buffer generosos",params:{gravity:2800,fallGravityMult:2.0,terminalVelocity:1100,runSpeed:340,accelGround:4500,accelAir:2600,friction:4200,jumpVelocity:880,coyoteTime:0.16,jumpBuffer:0.18,jumpCutMult:0.35,doubleJump:false,doubleJumpVelocity:700,dash:true,dashSpeed:800,dashDuration:0.12,dashCooldown:0.50,wallJump:true}},
+ lua:{nome:"Lua",desc:"gravidade de outro mundo",params:{gravity:350,fallGravityMult:1.0,terminalVelocity:320,runSpeed:220,accelGround:1200,accelAir:800,friction:800,jumpVelocity:380,coyoteTime:0.15,jumpBuffer:0.15,jumpCutMult:0.70,doubleJump:true,doubleJumpVelocity:340,dash:true,dashSpeed:520,dashDuration:0.25,dashCooldown:1.00,wallJump:true}}
+};
+
+/* ---------- mundos ---------- */
+function makeWorld(nome){
+ if(nome==="flat")return{nome,spawn:{x:100,y:368},platforms:[{x:-2000,y:400,w:5000,h:80}],spikes:[],coins:[]};
+ if(nome==="ledge")return{nome,spawn:{x:240,y:368},platforms:[{x:-200,y:400,w:500,h:80},{x:-200,y:700,w:3000,h:80}],spikes:[],coins:[]};
+ if(nome==="wall")return{nome,spawn:{x:300,y:368},platforms:[{x:-200,y:400,w:1400,h:80},{x:420,y:80,w:24,h:320}],spikes:[],coins:[]};
+ return{nome:"playground",spawn:{x:56,y:460},
+  platforms:[
+   {x:0,y:492,w:960,h:48},
+   {x:176,y:396,w:160,h:20},
+   {x:400,y:316,w:160,h:20},
+   {x:616,y:396,w:144,h:20},
+   {x:552,y:220,w:144,h:20},
+   {x:820,y:196,w:24,h:296},
+   {x:96,y:268,w:112,h:20}
+  ],
+  spikes:[{x:512,y:476,w:80,h:16}],
+  coins:[{x:468,y:272,r:12,coletada:false}]};
+}
+
+/* ---------- simulação determinística (AABB, passo fixo) ---------- */
+class Sim{
+ constructor(params,world="flat"){
+  this.p=Object.assign({},params);
+  this.world=(typeof world==="string")?makeWorld(world):world;
+  this.w=24;this.h=32;
+  this.reset();
+ }
+ reset(){
+  this.x=this.world.spawn.x;this.y=this.world.spawn.y;
+  this.vx=0;this.vy=0;this.facing=1;
+  this.onGround=false;this.coyoteTimer=0;this.bufferTimer=0;
+  this.jumpsUsed=0;this.cutApplied=false;
+  this.dashTimer=0;this.dashCooldownTimer=0;this.dashDir=1;
+  this.wallDir=0;this.deaths=0;this.coinsCollected=0;
+  this.prevJump=false;this.prevDash=false;this.time=0;this.events=[];
+  this.world.coins.forEach(c=>c.coletada=false);
+  // nasce encostado? testa apoio de 1px abaixo
+  this.onGround=this.world.platforms.some(pl=>this.x<pl.x+pl.w&&this.x+this.w>pl.x&&Math.abs((this.y+this.h)-pl.y)<0.6);
+  if(this.onGround)this.y=this.world.platforms.find(pl=>this.x<pl.x+pl.w&&this.x+this.w>pl.x&&Math.abs((this.y+this.h)-pl.y)<0.6).y-this.h;
+  return this.state();
+ }
+ place(x,y,vx=0,vy=0){this.x=x;this.y=y;this.vx=vx;this.vy=vy;this.onGround=false;this.jumpsUsed=0;this.coyoteTimer=0;this.bufferTimer=0;this.dashTimer=0;this.dashCooldownTimer=0;return this.state();}
+ state(){
+  return{x:this.x,y:this.y,vx:this.vx,vy:this.vy,w:this.w,h:this.h,facing:this.facing,
+   onGround:this.onGround,coyoteTimer:this.coyoteTimer,bufferTimer:this.bufferTimer,
+   jumpsUsed:this.jumpsUsed,dashing:this.dashTimer>0,dashTimer:this.dashTimer,
+   dashCooldownTimer:this.dashCooldownTimer,wallDir:this.wallDir,
+   deaths:this.deaths,coinsCollected:this.coinsCollected,time:this.time,
+   estado:this.dashTimer>0?"dash":(this.onGround?"chão":(this.coyoteTimer>0?"coyote":"ar")),
+   events:this.events.slice()};
+ }
+ step(dt,input={}){
+  const p=this.p;this.events=[];
+  const left=!!input.left,right=!!input.right,jump=!!input.jump,dash=!!input.dash;
+  const dir=(right?1:0)-(left?1:0);
+  const jumpPressed=input.jumpPressed!==undefined?!!input.jumpPressed:(jump&&!this.prevJump);
+  const jumpReleased=input.jumpReleased!==undefined?!!input.jumpReleased:(!jump&&this.prevJump);
+  const dashPressed=input.dashPressed!==undefined?!!input.dashPressed:(dash&&!this.prevDash);
+  if(dir!==0)this.facing=dir;
+
+  // timers
+  if(this.dashCooldownTimer>0)this.dashCooldownTimer=Math.max(0,this.dashCooldownTimer-dt);
+  if(this.bufferTimer>0)this.bufferTimer=Math.max(0,this.bufferTimer-dt);
+  if(!this.onGround&&this.coyoteTimer>0)this.coyoteTimer=Math.max(0,this.coyoteTimer-dt);
+  if(jumpPressed)this.bufferTimer=Math.max(this.bufferTimer,p.jumpBuffer,dt);
+
+  // dash: começa se ligado, fora de recarga e fora de outro dash
+  if(dashPressed&&p.dash&&this.dashTimer<=0&&this.dashCooldownTimer<=0){
+   this.dashDir=dir!==0?dir:this.facing;
+   this.dashTimer=p.dashDuration;
+   this.dashCooldownTimer=p.dashDuration+p.dashCooldown;
+   this.events.push("dash");
+  }else if(dashPressed&&p.dash){
+   this.events.push("dash-negado");
+  }
+  const dashing=this.dashTimer>0;
+
+  // pulo (chão/coyote > parede > duplo)
+  let pulou=false;
+  if(this.bufferTimer>0&&(this.onGround||this.coyoteTimer>0)){
+   this.vy=-p.jumpVelocity;this.onGround=false;this.coyoteTimer=0;this.bufferTimer=0;
+   this.jumpsUsed=1;this.cutApplied=false;pulou=true;this.events.push("pulo");
+  }else if(this.bufferTimer>0&&p.wallJump&&!this.onGround&&this.wallDir!==0){
+   this.vy=-p.jumpVelocity;this.vx=-this.wallDir*p.runSpeed*0.9;this.facing=-this.wallDir;
+   this.bufferTimer=0;this.jumpsUsed=1;this.cutApplied=false;pulou=true;this.events.push("wall-jump");
+  }else if(jumpPressed&&p.doubleJump&&!this.onGround&&this.jumpsUsed===1){
+   this.vy=-p.doubleJumpVelocity;this.bufferTimer=0;this.jumpsUsed=2;this.cutApplied=false;
+   pulou=true;this.events.push("pulo-duplo");
+  }
+  // altura variável: soltar subindo corta uma vez
+  if(jumpReleased&&this.vy<0&&!this.cutApplied){
+   this.vy*=p.jumpCutMult;this.cutApplied=true;this.events.push("corte");
+  }
+
+  // horizontal
+  let dx;
+  if(dashing){
+   const parte=Math.min(dt,this.dashTimer);
+   this.vx=this.dashDir*p.dashSpeed;
+   dx=this.vx*parte;
+   if(parte<dt){this.vx=this.dashDir*p.runSpeed;dx+=this.vx*(dt-parte);}
+   this.dashTimer=Math.max(0,this.dashTimer-dt);
+  }else{
+   let alvo,taxa;
+   if(this.onGround){alvo=dir*p.runSpeed;taxa=dir!==0?p.accelGround:p.friction;}
+   else if(dir!==0){alvo=dir*p.runSpeed;taxa=p.accelAir;}
+   else{alvo=this.vx;taxa=0;}
+   const passo=taxa*dt;
+   this.vx=this.vx<alvo?Math.min(alvo,this.vx+passo):Math.max(alvo,this.vx-passo);
+   dx=this.vx*dt;
+  }
+
+  // gravidade (suspensa no dash) com integração exata no passo
+  let dy;
+  if(dashing){this.vy=0;dy=0;}
+  else{
+   const a=p.gravity*(this.vy>0?p.fallGravityMult:1);
+   dy=this.vy*dt+0.5*a*dt*dt;
+   this.vy=Math.min(p.terminalVelocity,this.vy+a*dt);
+  }
+
+  const estavaNoChao=this.onGround;
+
+  // mover X e resolver
+  this.x+=dx;this.wallDir=0;
+  for(const pl of this.world.platforms){
+   if(this.x<pl.x+pl.w&&this.x+this.w>pl.x&&this.y<pl.y+pl.h&&this.y+this.h>pl.y){
+    if(dx>0){this.x=pl.x-this.w;this.wallDir=1;}
+    else if(dx<0){this.x=pl.x+pl.w;this.wallDir=-1;}
+    else{this.wallDir=(this.x+this.w/2<pl.x+pl.w/2)?1:-1;continue;}
+    if(!dashing)this.vx=0;else this.dashTimer=0;
+   }
+  }
+  // mover Y e resolver
+  this.y+=dy;this.onGround=false;
+  for(const pl of this.world.platforms){
+   if(this.x<pl.x+pl.w&&this.x+this.w>pl.x&&this.y<pl.y+pl.h&&this.y+this.h>pl.y){
+    if(dy>0||(dy===0&&this.vy>=0)){
+     this.y=pl.y-this.h;this.onGround=true;
+    }else if(dy<0){
+     this.y=pl.y+pl.h;if(this.vy<0)this.vy=0;
+    }
+   }
+  }
+  if(!this.onGround&&this.vy>=0){
+   // apoio exato (ex.: dash no chão, dy=0): fundo encostado no topo da plataforma
+   for(const pl of this.world.platforms){
+    if(this.x<pl.x+pl.w&&this.x+this.w>pl.x&&Math.abs((this.y+this.h)-pl.y)<0.6){this.y=pl.y-this.h;this.onGround=true;break;}
+   }
+  }
+  if(this.onGround){
+   const pousou=!estavaNoChao;
+   this.vy=0;this.jumpsUsed=0;this.cutApplied=false;this.coyoteTimer=0;
+   if(pousou)this.events.push("pouso");
+   if(this.bufferTimer>0&&!pulou){
+    // buffer: pulo apertado antes de pousar executa ao pousar
+    this.vy=-p.jumpVelocity;this.onGround=false;this.bufferTimer=0;
+    this.jumpsUsed=1;this.cutApplied=false;this.events.push("pulo-buffer");
+   }
+  }else if(estavaNoChao&&!pulou&&this.vy>=0){
+   this.coyoteTimer=p.coyoteTime;this.events.push("coyote-inicio");
+  }
+
+  // espinhos e moedas
+  for(const s of this.world.spikes){
+   if(this.x<s.x+s.w&&this.x+this.w>s.x&&this.y<s.y+s.h&&this.y+this.h>s.y){
+    this.deaths++;this.events.push("espinhos");
+    this.x=this.world.spawn.x;this.y=this.world.spawn.y;this.vx=0;this.vy=0;
+    this.jumpsUsed=0;this.dashTimer=0;this.dashCooldownTimer=0;this.onGround=true;
+    break;
+   }
+  }
+  for(const c of this.world.coins){
+   if(!c.coletada&&Math.abs((this.x+this.w/2)-c.x)<c.r+this.w/2&&Math.abs((this.y+this.h/2)-c.y)<c.r+this.h/2){
+    c.coletada=true;this.coinsCollected++;this.events.push("moeda");
+   }
+  }
+
+  this.prevJump=jump;this.prevDash=dash;this.time+=dt;
+  return this.state();
+ }
+}
+
+/* ---------- medições: teórico × medido ---------- */
+function medicoesTeoricas(p){
+ const altura=p.jumpVelocity*p.jumpVelocity/(2*p.gravity);
+ const tempoApice=p.jumpVelocity/p.gravity;
+ const gQueda=p.gravity*p.fallGravityMult;
+ const vImpacto=Math.sqrt(2*gQueda*altura);
+ let tempoQueda;
+ if(vImpacto<=p.terminalVelocity)tempoQueda=Math.sqrt(2*altura/gQueda);
+ else{
+  const tAcel=p.terminalVelocity/gQueda;
+  const dAcel=p.terminalVelocity*p.terminalVelocity/(2*gQueda);
+  tempoQueda=tAcel+(altura-dAcel)/p.terminalVelocity;
+ }
+ const tempoAr=tempoApice+tempoQueda;
+ return{alturaPx:altura,alturaBlocos:altura/32,tempoApice,tempoQueda,tempoAr,
+  distancia:p.runSpeed*tempoAr,terminal:p.terminalVelocity};
+}
+function simulateJump(params){
+ const p=Object.assign({},params);
+ const sim=new Sim(p,"flat");
+ sim.vx=p.runSpeed;
+ const x0=sim.x,y0=sim.y,dt=1/240;
+ let minY=y0,tempoApice=null,tempoAr=null,distancia=null,maxVy=0;
+ const pontos=[{x:sim.x,y:sim.y,t:0,vy:0}];
+ for(let i=0;i<240*15;i++){
+  const st=sim.step(dt,{right:true,jump:true});
+  if(st.y<minY)minY=st.y;
+  if(st.vy>maxVy)maxVy=st.vy;
+  if(tempoApice===null&&st.vy>=0&&st.time>0.02)tempoApice=st.time;
+  pontos.push({x:st.x,y:st.y,t:st.time,vy:st.vy});
+  if(st.events.includes("pouso")&&st.time>0.05){tempoAr=st.time;distancia=st.x-x0;break;}
+ }
+ // velocidade terminal medida: queda longa livre
+ const queda=new Sim(p,"flat");queda.place(100,-3000,0,0);
+ let terminalMedida=0;
+ for(let i=0;i<240*10;i++){
+  const st=queda.step(dt,{});
+  if(st.vy>terminalMedida)terminalMedida=st.vy;
+  if(st.onGround)break;
+ }
+ const altura=y0-minY;
+ return{alturaPx:altura,alturaBlocos:altura/32,tempoApice,tempoAr,distancia,
+  terminal:terminalMedida,pontos};
+}
+function medir(params){
+ const teorico=medicoesTeoricas(params);
+ const medido=simulateJump(params);
+ const tolerancias={
+  alturaPx:Math.max(4,teorico.alturaPx*0.03),
+  tempoApice:0.03,tempoAr:0.03,
+  distancia:Math.max(6,teorico.distancia*0.03),
+  terminal:0.5
+ };
+ return{teorico,medido,tolerancias};
+}
+
+/* ---------- estado do app ---------- */
+const LS_KEY="physicsforge:v1";
+let conjunto={name:PRESETS.aurel.nome,params:Object.assign({},PRESETS.aurel.params)};
+let biblioteca=[];
+let editadoManualmente=false;
+let presetPendente=null;
+
+function msg(t){$("msg").textContent=t||"";}
+function salvarLocal(){
+ try{localStorage.setItem(LS_KEY,JSON.stringify({conjunto,biblioteca,editadoManualmente}));}catch(e){}
+}
+function carregarLocal(){
+ try{
+  const bruto=localStorage.getItem(LS_KEY);
+  if(!bruto)return false;
+  const dados=JSON.parse(bruto);
+  if(dados&&dados.conjunto&&validarParams(dados.conjunto.params).ok){
+   conjunto={name:String(dados.conjunto.name||"Meu conjunto"),params:Object.assign({},dados.conjunto.params)};
+   biblioteca=Array.isArray(dados.biblioteca)?dados.biblioteca.filter(b=>b&&validarParams(b.params).ok):[];
+   editadoManualmente=!!dados.editadoManualmente;
+   return true;
+  }
+ }catch(e){}
+ return false;
+}
+function validarParams(params){
+ if(!params||typeof params!=="object"||Array.isArray(params))return{ok:false,error:"Parâmetros ausentes ou inválidos."};
+ for(const k of Object.keys(params))if(!DEF_POR_KEY[k])return{ok:false,error:"Parâmetro desconhecido: "+k+"."};
+ for(const d of PARAM_DEFS){
+  if(!(d.key in params))return{ok:false,error:"Parâmetro faltando: "+d.key+"."};
+  const v=params[d.key];
+  if(d.tipo==="bool"){
+   if(typeof v!=="boolean")return{ok:false,error:"Tipo errado em "+d.key+": esperado liga/desliga (true/false)."};
+  }else{
+   if(typeof v!=="number"||!isFinite(v))return{ok:false,error:"Tipo errado em "+d.key+": esperado número."};
+   if(v<d.min||v>d.max)return{ok:false,error:"Valor fora do intervalo em "+d.key+": "+v+" (permitido "+d.min+" a "+d.max+")."};
+  }
+ }
+ return{ok:true};
+}
+
+/* ---------- UI de parâmetros ---------- */
+function renderParametros(){
+ const box=$("parametros");box.innerHTML="";
+ let grupoAtual="";
+ for(const d of PARAM_DEFS){
+  if(d.grupo!==grupoAtual){grupoAtual=d.grupo;const h=document.createElement("h3");h.className="grupoTitulo";h.textContent=grupoAtual;box.appendChild(h);}
+  if(d.tipo==="bool"){
+   const lab=document.createElement("label");lab.className="toggle";
+   lab.innerHTML='<input type="checkbox" data-param="'+d.key+'" '+(conjunto.params[d.key]?"checked":"")+'>'+
+    '<span><b>'+esc(d.nome)+'</b><span class="desc">'+esc(d.desc)+'</span></span>';
+   box.appendChild(lab);
+  }else{
+   const div=document.createElement("div");div.className="param";
+   div.innerHTML='<div class="topo"><span class="nome">'+esc(d.nome)+'</span><span class="unidade">'+esc(d.unidade)+' · '+d.min+' a '+d.max+'</span></div>'+
+    '<div class="controles"><input type="range" data-slider="'+d.key+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+conjunto.params[d.key]+'" aria-label="'+esc(d.nome)+'">'+
+    '<input type="number" data-numero="'+d.key+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+conjunto.params[d.key]+'" aria-label="'+esc(d.nome)+' (número)"></div>'+
+    '<div class="desc">'+esc(d.desc)+'</div>';
+   box.appendChild(div);
+  }
+ }
+ box.querySelectorAll("[data-slider]").forEach(el=>el.addEventListener("input",()=>{
+  definirParam(el.dataset.slider,parseFloat(el.value),false);
+ }));
+ box.querySelectorAll("[data-numero]").forEach(el=>el.addEventListener("change",()=>{
+  definirParam(el.dataset.numero,parseFloat(el.value),true);
+ }));
+ box.querySelectorAll("[data-param]").forEach(el=>el.addEventListener("change",()=>{
+  definirParam(el.dataset.param,el.checked,true);
+ }));
+}
+function sincronizarParam(key){
+ const slider=document.querySelector('[data-slider="'+key+'"]');
+ const numero=document.querySelector('[data-numero="'+key+'"]');
+ const toggle=document.querySelector('[data-param="'+key+'"]');
+ if(slider)slider.value=conjunto.params[key];
+ if(numero)numero.value=conjunto.params[key];
+ if(toggle)toggle.checked=!!conjunto.params[key];
+}
+function definirParam(key,valor,reRender){
+ const d=DEF_POR_KEY[key];if(!d)return{ok:false,error:"Parâmetro desconhecido: "+key};
+ if(d.tipo==="bool"){
+  if(typeof valor!=="boolean")return{ok:false,error:"Tipo errado em "+key};
+  conjunto.params[key]=valor;
+ }else{
+  if(typeof valor!=="number"||!isFinite(valor))return{ok:false,error:"Tipo errado em "+key};
+  conjunto.params[key]=clamp(valor,d.min,d.max);
+ }
+ editadoManualmente=true;
+ sincronizarParam(key);
+ aplicarParamsNoPlayground();
+ renderMedicoes();
+ salvarLocal();
+ return{ok:true};
+}
+function renderMedicoes(){
+ const m=medir(conjunto.params);
+ const linhas=[
+  ["Altura máxima do pulo",fmt(m.teorico.alturaPx)+" px ("+fmt(m.teorico.alturaBlocos,2)+" blocos)",fmt(m.medido.alturaPx)+" px ("+fmt(m.medido.alturaBlocos,2)+" blocos)",fmt(Math.abs(m.medido.alturaPx-m.teorico.alturaPx),2)+" px"],
+  ["Tempo até o ápice",fmt(m.teorico.tempoApice,3)+" s",fmt(m.medido.tempoApice,3)+" s",fmt(Math.abs(m.medido.tempoApice-m.teorico.tempoApice),3)+" s"],
+  ["Tempo total no ar",fmt(m.teorico.tempoAr,3)+" s",fmt(m.medido.tempoAr,3)+" s",fmt(Math.abs(m.medido.tempoAr-m.teorico.tempoAr),3)+" s"],
+  ["Distância horizontal (correndo)",fmt(m.teorico.distancia)+" px",fmt(m.medido.distancia)+" px",fmt(Math.abs(m.medido.distancia-m.teorico.distancia),2)+" px"],
+  ["Velocidade terminal",fmt(m.teorico.terminal,0)+" px/s",fmt(m.medido.terminal,0)+" px/s",fmt(Math.abs(m.medido.terminal-m.teorico.terminal),2)+" px/s"]
+ ];
+ $("tabelaMedicoes").innerHTML=linhas.map(l=>"<tr>"+l.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("");
+ $("legendaMedicoes").innerHTML="Teórico por fórmulas (altura = <code>v²/(2g)</code>, ápice = <code>v/g</code>, queda com gravidade multiplicada e teto terminal; distância = velocidade de corrida × tempo no ar, já correndo a toda). Medido rodando a <b>simulação determinística</b> internamente em passo fixo de 1/240 s, pulo completo segurando o botão. Tolerância declarada: altura e distância dentro de <b>máx(4–6 px, 3%)</b>, tempos dentro de <b>0,03 s</b>, terminal exata — a diferença vem só da discretização do passo.";
+ return m;
+}
+function renderBiblioteca(){
+ const ul=$("bibliotecaLista");ul.innerHTML="";
+ if(!biblioteca.length){ul.innerHTML='<li class="vazio">Nenhum conjunto salvo ainda — ajuste os parâmetros e clique em “Salvar na biblioteca”.</li>';return;}
+ biblioteca.forEach((b,i)=>{
+  const li=document.createElement("li");
+  li.innerHTML='<span class="txt"><b>'+esc(b.name)+'</b> · gravidade '+esc(b.params.gravity)+' px/s², pulo '+esc(b.params.jumpVelocity)+' px/s</span>'+
+   '<span class="botoes"><button class="mini" data-bib-carregar="'+i+'">Carregar</button>'+
+   '<button class="mini excluir" data-bib-excluir="'+i+'">Excluir</button></span>';
+  ul.appendChild(li);
+ });
+ ul.querySelectorAll("[data-bib-carregar]").forEach(el=>el.addEventListener("click",()=>{
+  const b=biblioteca[Number(el.dataset.bibCarregar)];
+  conjunto={name:b.name,params:Object.assign({},b.params)};
+  editadoManualmente=false;atualizarTudo();
+  msg("Conjunto “"+b.name+"” carregado da biblioteca.");
+ }));
+ ul.querySelectorAll("[data-bib-excluir]").forEach(el=>el.addEventListener("click",()=>{
+  const b=biblioteca.splice(Number(el.dataset.bibExcluir),1)[0];
+  renderBiblioteca();salvarLocal();
+  msg("Conjunto “"+(b?b.name:"")+"” excluído da biblioteca.");
+ }));
+}
+function atualizarTudo(){
+ $("nomeConjunto").value=conjunto.name;
+ renderParametros();renderMedicoes();renderBiblioteca();
+ aplicarParamsNoPlayground();salvarLocal();
+}
+function aplicarPreset(id){
+ const preset=PRESETS[id];
+ if(!preset)return{ok:false,error:"Preset desconhecido: "+id};
+ conjunto={name:preset.nome,params:Object.assign({},preset.params)};
+ editadoManualmente=false;
+ atualizarTudo();
+ reiniciarPlayground();
+ msg("Preset “"+preset.nome+"” aplicado ("+preset.desc+").");
+ return{ok:true,nome:preset.nome};
+}
+function pedirPreset(id){
+ if(editadoManualmente){
+  presetPendente=id;
+  $("modalTexto").textContent="Você editou parâmetros manualmente. Aplicar o preset “"+PRESETS[id].nome+"” troca todos os parâmetros e descarta esses ajustes (o que estiver salvo na biblioteca não muda).";
+  $("modalPreset").classList.add("on");
+ }else aplicarPreset(id);
+}
+
+/* ---------- exportações / importação ---------- */
+function exportProject(){
+ return JSON.stringify({app:"physicsforge",version:1,name:conjunto.name,params:conjunto.params},null,2);
+}
+function exportSimpleJSON(){
+ return JSON.stringify({nome:conjunto.name,parametros:conjunto.params},null,2);
+}
+function exportJS(){
+ const p=conjunto.params;
+ const linhas=PARAM_DEFS.map(d=>{
+  const v=p[d.key];
+  return "  "+d.key+": "+(typeof v==="boolean"?String(v):String(v))+", // "+d.nome+(d.unidade?" ("+d.unidade+")":"");
+ }).join("\n");
+ return [
+  "// Física gerada pelo PhysicsForge 1.0.0 — conjunto \""+conjunto.name+"\"",
+  "// Unidades: px, px/s, px/s² e segundos. Um bloco = 32 px.",
+  "// Simulação simplificada AABB (sem rotação nem corpos rígidos).",
+  "const PHYS = {",
+  linhas,
+  "};",
+  "",
+  "// Passo de física de um personagem AABB. Chame com dt fixo (ex.: 1/120).",
+  "// corpo: {x, y, vx, vy, w, h, onGround, coyote, buffer, jumps, dashT, dashCd, facing}",
+  "// input: {left, right, jump, jumpPressed, jumpReleased, dashPressed}",
+  "// colidirX/colidirY: suas funções que resolvem o AABB contra o cenário",
+  "//   e retornam true se houve colisão (colidirY também marca pouso).",
+  "function stepPhysics(corpo, input, dt, colidirX, colidirY) {",
+  "  const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);",
+  "  if (dir !== 0) corpo.facing = dir;",
+  "  // timers: coyote, buffer e recarga do dash",
+  "  corpo.coyote = Math.max(0, (corpo.coyote || 0) - dt);",
+  "  corpo.buffer = Math.max(0, (corpo.buffer || 0) - dt);",
+  "  corpo.dashCd = Math.max(0, (corpo.dashCd || 0) - dt);",
+  "  if (input.jumpPressed) corpo.buffer = Math.max(corpo.buffer, PHYS.jumpBuffer);",
+  "  // dash: gravidade suspensa, distância ≈ dashSpeed × dashDuration",
+  "  if (input.dashPressed && PHYS.dash && corpo.dashCd <= 0) {",
+  "    corpo.dashT = PHYS.dashDuration;",
+  "    corpo.dashCd = PHYS.dashDuration + PHYS.dashCooldown;",
+  "    corpo.dashDir = dir !== 0 ? dir : corpo.facing;",
+  "  }",
+  "  const dashing = (corpo.dashT || 0) > 0;",
+  "  if (dashing) {",
+  "    corpo.vx = corpo.dashDir * PHYS.dashSpeed;",
+  "    corpo.vy = 0;",
+  "    corpo.dashT -= dt;",
+  "  } else {",
+  "    // corrida: aceleração no chão/no ar e atrito ao parar",
+  "    const alvo = corpo.onGround || dir !== 0 ? dir * PHYS.runSpeed : corpo.vx;",
+  "    const taxa = corpo.onGround ? (dir !== 0 ? PHYS.accelGround : PHYS.friction)",
+  "                                : PHYS.accelAir;",
+  "    const passo = taxa * dt;",
+  "    corpo.vx = corpo.vx < alvo ? Math.min(alvo, corpo.vx + passo)",
+  "                               : Math.max(alvo, corpo.vx - passo);",
+  "  }",
+  "  // pulo: chão ou coyote; depois o pulo duplo",
+  "  if (corpo.buffer > 0 && (corpo.onGround || corpo.coyote > 0)) {",
+  "    corpo.vy = -PHYS.jumpVelocity;",
+  "    corpo.onGround = false; corpo.coyote = 0; corpo.buffer = 0; corpo.jumps = 1;",
+  "  } else if (input.jumpPressed && PHYS.doubleJump && !corpo.onGround && corpo.jumps === 1) {",
+  "    corpo.vy = -PHYS.doubleJumpVelocity;",
+  "    corpo.buffer = 0; corpo.jumps = 2;",
+  "  }",
+  "  // altura variável: soltar subindo corta a velocidade uma vez",
+  "  if (input.jumpReleased && corpo.vy < 0) corpo.vy *= PHYS.jumpCutMult;",
+  "  // gravidade (queda multiplicada) com teto terminal",
+  "  if (!dashing) {",
+  "    const g = PHYS.gravity * (corpo.vy > 0 ? PHYS.fallGravityMult : 1);",
+  "    corpo.vy = Math.min(PHYS.terminalVelocity, corpo.vy + g * dt);",
+  "  }",
+  "  // mover e colidir por eixo (AABB)",
+  "  const estavaNoChao = corpo.onGround;",
+  "  corpo.x += corpo.vx * dt; colidirX(corpo);",
+  "  corpo.y += corpo.vy * dt;",
+  "  corpo.onGround = colidirY(corpo); // true se pousou",
+  "  if (corpo.onGround) { corpo.vy = 0; corpo.jumps = 0; }",
+  "  else if (estavaNoChao && corpo.vy >= 0) corpo.coyote = PHYS.coyoteTime;",
+  "  return corpo;",
+  "}",
+  ""
+ ].join("\n");
+}
+function exportMarkdown(){
+ const m=medir(conjunto.params);
+ const linhas=[
+  "# Física — "+conjunto.name,
+  "",
+  "Gerado pelo PhysicsForge 1.0.0. Unidades: px, px/s, px/s² e segundos (1 bloco = 32 px).",
+  "",
+  "| Parâmetro | Valor | Unidade |",
+  "|---|---|---|"
+ ];
+ for(const d of PARAM_DEFS){
+  const v=conjunto.params[d.key];
+  linhas.push("| "+d.nome+" | "+(d.tipo==="bool"?(v?"ligado":"desligado"):String(v).replace(".",","))+" | "+(d.unidade||"—")+" |");
+ }
+ linhas.push("","## Medições (teórico × medido na simulação)","","| Medida | Teórico | Medido |","|---|---|---|");
+ linhas.push("| Altura máxima do pulo | "+fmt(m.teorico.alturaPx)+" px ("+fmt(m.teorico.alturaBlocos,2)+" blocos) | "+fmt(m.medido.alturaPx)+" px ("+fmt(m.medido.alturaBlocos,2)+" blocos) |");
+ linhas.push("| Tempo até o ápice | "+fmt(m.teorico.tempoApice,3)+" s | "+fmt(m.medido.tempoApice,3)+" s |");
+ linhas.push("| Tempo total no ar | "+fmt(m.teorico.tempoAr,3)+" s | "+fmt(m.medido.tempoAr,3)+" s |");
+ linhas.push("| Distância horizontal correndo | "+fmt(m.teorico.distancia)+" px | "+fmt(m.medido.distancia)+" px |");
+ linhas.push("| Velocidade terminal | "+fmt(m.teorico.terminal,0)+" px/s | "+fmt(m.medido.terminal,0)+" px/s |");
+ linhas.push("");
+ return linhas.join("\n");
+}
+function importProject(texto){
+ let dados;
+ try{dados=JSON.parse(texto);}
+ catch(e){return{ok:false,error:"Importação recusada: o texto não é JSON válido."};}
+ if(!dados||typeof dados!=="object")return{ok:false,error:"Importação recusada: JSON sem objeto de projeto."};
+ if(dados.app!=="physicsforge")return{ok:false,error:"Importação recusada: este JSON é de outro app ("+(dados.app||"sem campo app")+"), não do PhysicsForge."};
+ if(dados.version!==1)return{ok:false,error:"Importação recusada: versão de projeto não suportada ("+dados.version+")."};
+ if(typeof dados.name!=="string"||!dados.name.trim())return{ok:false,error:"Importação recusada: nome do conjunto ausente."};
+ const v=validarParams(dados.params);
+ if(!v.ok)return{ok:false,error:"Importação recusada: "+v.error};
+ conjunto={name:dados.name,params:Object.assign({},dados.params)};
+ editadoManualmente=false;
+ atualizarTudo();reiniciarPlayground();
+ msg("Projeto “"+conjunto.name+"” importado.");
+ return{ok:true,nome:conjunto.name};
+}
+
+/* ---------- playground ---------- */
+const liaCanvas=document.createElement("canvas");liaCanvas.width=16;liaCanvas.height=16;drawLiaInto(liaCanvas);
+let simPlay=new Sim(conjunto.params,"playground");
+let pausado=false;
+let rastro=[];
+let historico=[]; // {vy, altura}
+let fpsAtual=0;
+const teclas=new Set();
+const toque={left:false,right:false,jump:false,dash:false};
+
+function aplicarParamsNoPlayground(){simPlay.p=Object.assign({},conjunto.params);}
+function reiniciarPlayground(){
+ simPlay=new Sim(conjunto.params,"playground");
+ rastro=[];historico=[];
+ desenharPlayground();atualizarHud();desenharGrafico();
+}
+function entradaAtual(){
+ return{
+  left:teclas.has("ArrowLeft")||teclas.has("KeyA")||toque.left,
+  right:teclas.has("ArrowRight")||teclas.has("KeyD")||toque.right,
+  jump:teclas.has("Space")||teclas.has("KeyZ")||teclas.has("ArrowUp")||teclas.has("KeyW")||toque.jump,
+  dash:teclas.has("ShiftLeft")||teclas.has("ShiftRight")||teclas.has("KeyX")||toque.dash
+ };
+}
+function desenharPlayground(){
+ const c=$("playground"),x=c.getContext("2d");
+ const ceu=x.createLinearGradient(0,0,0,540);
+ ceu.addColorStop(0,"#241657");ceu.addColorStop(0.7,"#3b2378");ceu.addColorStop(1,"#57308f");
+ x.fillStyle=ceu;x.fillRect(0,0,960,540);
+ // estrelas fixas
+ x.fillStyle="rgba(255,255,255,.55)";
+ for(let i=0;i<70;i++){const sx=(i*137)%960,sy=(i*89)%300;x.fillRect(sx,sy,2,2);}
+ // grade de blocos de 32px
+ x.strokeStyle="rgba(255,255,255,.06)";x.lineWidth=1;
+ for(let gx=0;gx<=960;gx+=32){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,540);x.stroke();}
+ for(let gy=0;gy<=540;gy+=32){x.beginPath();x.moveTo(0,gy);x.lineTo(960,gy);x.stroke();}
+ // plataformas
+ for(const pl of simPlay.world.platforms){
+  x.fillStyle="#45307d";x.fillRect(pl.x,pl.y,pl.w,pl.h);
+  x.fillStyle="#37e0c8";x.fillRect(pl.x,pl.y,pl.w,5);
+  x.strokeStyle="#4c3685";x.strokeRect(pl.x+0.5,pl.y+0.5,pl.w-1,pl.h-1);
+ }
+ // parede (rótulo)
+ x.fillStyle="#cfc2ff";x.font="bold 13px system-ui";x.fillText("parede",806,186);
+ // espinhos
+ for(const s of simPlay.world.spikes){
+  x.fillStyle="#ff4d6d";
+  const n=Math.floor(s.w/16);
+  for(let i=0;i<n;i++){
+   x.beginPath();
+   x.moveTo(s.x+i*16,s.y+s.h);x.lineTo(s.x+i*16+8,s.y);x.lineTo(s.x+i*16+16,s.y+s.h);
+   x.closePath();x.fill();
+  }
+ }
+ // moeda
+ for(const moeda of simPlay.world.coins){
+  if(moeda.coletada)continue;
+  x.fillStyle="#f5b942";x.beginPath();x.arc(moeda.x,moeda.y,moeda.r,0,Math.PI*2);x.fill();
+  x.fillStyle="#ffe1a8";x.beginPath();x.arc(moeda.x,moeda.y,moeda.r-5,0,Math.PI*2);x.fill();
+  x.fillStyle="#8a5a00";x.font="bold 13px system-ui";x.textAlign="center";x.fillText("★",moeda.x,moeda.y+5);x.textAlign="left";
+ }
+ // rastro da trajetória
+ x.fillStyle="rgba(55,224,200,.75)";
+ for(const pt of rastro)x.fillRect(pt.x-2,pt.y-2,4,4);
+ // Lia (mapa 16×16 escalado ×2 = 32×32, centrada na caixa 24×32)
+ const st=simPlay.state();
+ x.save();
+ x.imageSmoothingEnabled=false;
+ if(st.facing<0){x.translate(st.x+st.w/2,0);x.scale(-1,1);x.translate(-(st.x+st.w/2),0);}
+ x.drawImage(liaCanvas,st.x-4,st.y,32,32);
+ x.restore();
+ // caixa de colisão
+ x.strokeStyle="rgba(245,185,66,.8)";x.setLineDash([4,3]);
+ x.strokeRect(st.x+0.5,st.y+0.5,st.w-1,st.h-1);x.setLineDash([]);
+}
+function atualizarHud(){
+ const st=simPlay.state();
+ $("hudVx").textContent=fmt(st.vx,0)+" px/s";
+ $("hudVy").textContent=fmt(st.vy,0)+" px/s";
+ $("hudEstado").textContent=st.estado+(st.estado==="coyote"?" ("+fmt(st.coyoteTimer,2)+" s)":"");
+ $("hudEstadoBox").classList.toggle("aceso",st.estado==="coyote"||st.estado==="dash");
+ $("hudFps").textContent=fpsAtual?fmt(fpsAtual,0):"—";
+ $("hudMoedas").textContent=st.coinsCollected+"/"+simPlay.world.coins.length;
+ $("hudMortes").textContent=String(st.deaths);
+}
+function desenharGrafico(){
+ const c=$("grafico"),x=c.getContext("2d");
+ const W=c.width,H=c.height;
+ x.fillStyle="#14102b";x.fillRect(0,0,W,H);
+ x.strokeStyle="#3d2a6b";x.strokeRect(0.5,0.5,W-1,H-1);
+ const meio=H/2;
+ x.strokeStyle="rgba(255,255,255,.25)";x.beginPath();x.moveTo(0,meio);x.lineTo(W,meio);x.stroke();
+ x.fillStyle="rgba(20,16,43,.85)";x.fillRect(6,6,118,28);x.fillRect(6,H-36,86,28);
+ x.fillStyle="#37e0c8";x.font="20px system-ui";
+ x.fillText("vy (px/s)",12,27);
+ x.fillStyle="#f5b942";x.fillText("altura",12,H-15);
+ if(historico.length<2){
+  x.fillStyle="#bdb0e8";x.font="19px system-ui";
+  x.fillText("pule no playground para desenhar o gráfico…",12,meio-14);
+  return;
+ }
+ const maxVy=Math.max(400,...historico.map(h=>Math.abs(h.vy)));
+ const maxAlt=Math.max(80,...historico.map(h=>h.altura));
+ const passoX=W/239;
+ const linha=(valor,max,cor,inverte)=>{
+  x.strokeStyle=cor;x.lineWidth=3;x.beginPath();
+  historico.forEach((h,i)=>{
+   const px=i*passoX;
+   const py=inverte?meio+(valor(h)/max)*(meio-18):H-10-(valor(h)/max)*(H-50);
+   if(i===0)x.moveTo(px,py);else x.lineTo(px,py);
+  });
+  x.stroke();x.lineWidth=1;
+ };
+ linha(h=>h.vy,maxVy,"#37e0c8",true);
+ linha(h=>h.altura,maxAlt,"#f5b942",false);
+}
+let ultimoFrame=null,acumulador=0;
+function loopPlayground(agora){
+ requestAnimationFrame(loopPlayground);
+ if(ultimoFrame===null){ultimoFrame=agora;return;}
+ let dtReal=(agora-ultimoFrame)/1000;ultimoFrame=agora;
+ if(dtReal>0)fpsAtual=fpsAtual?fpsAtual*0.9+(1/dtReal)*0.1:1/dtReal;
+ if(pausado)return;
+ acumulador+=Math.min(dtReal,0.05);
+ const passo=1/120;
+ let passos=0;
+ while(acumulador>=passo&&passos<12){
+  simPlay.step(passo,entradaAtual());
+  acumulador-=passo;passos++;
+ }
+ if(passos===12)acumulador=0;
+ const st=simPlay.state();
+ rastro.push({x:st.x+st.w/2,y:st.y+st.h/2});
+ if(rastro.length>240)rastro.shift();
+ historico.push({vy:st.vy,altura:Math.max(0,492-(st.y+st.h))});
+ if(historico.length>240)historico.shift();
+ desenharPlayground();atualizarHud();desenharGrafico();
+}
+/* quadro determinístico para capturas: fases do pulo do preset atual */
+function demoFrame(indice){
+ pausado=true;$("btnPausar").textContent="▶ Continuar";
+ const m=medir(conjunto.params);
+ const fracoes=[0,0.32,0.52,0.86];
+ const alvo=m.medido.tempoAr*fracoes[clamp(indice,0,3)];
+ let escolhido=m.medido.pontos[0],idx=0;
+ m.medido.pontos.forEach((pt,i)=>{if(Math.abs(pt.t-alvo)<Math.abs(escolhido.t-alvo)){escolhido=pt;idx=i;}});
+ simPlay=new Sim(conjunto.params,"playground");
+ const baseX=150,baseY=492-32;
+ simPlay.x=baseX+(escolhido.x-100);
+ simPlay.y=baseY-(368-escolhido.y);
+ simPlay.vx=conjunto.params.runSpeed;simPlay.vy=escolhido.vy;
+ simPlay.onGround=indice===0;simPlay.facing=1;
+ rastro=m.medido.pontos.slice(0,idx+1).filter((_,i)=>i%4===0)
+  .map(pt=>({x:baseX+(pt.x-100)+12,y:baseY-(368-pt.y)+16}));
+ historico=m.medido.pontos.slice(0,idx+1).filter((_,i)=>i%2===0)
+  .map(pt=>({vy:pt.vy,altura:Math.max(0,368-pt.y)}));
+ desenharPlayground();atualizarHud();desenharGrafico();
+ return{indice,x:simPlay.x,y:simPlay.y,vy:simPlay.vy,altura:368-escolhido.y,tempo:escolhido.t};
+}
+
+/* ---------- eventos da UI ---------- */
+$("nomeConjunto").addEventListener("input",e=>{
+ conjunto.name=e.target.value;editadoManualmente=true;salvarLocal();
+});
+document.querySelectorAll("[data-preset]").forEach(el=>el.addEventListener("click",()=>pedirPreset(el.dataset.preset)));
+$("btnPreset").addEventListener("click",()=>pedirPreset("aurel"));
+$("modalConfirmar").addEventListener("click",()=>{
+ $("modalPreset").classList.remove("on");
+ if(presetPendente)aplicarPreset(presetPendente);
+ presetPendente=null;
+});
+$("modalCancelar").addEventListener("click",()=>{
+ $("modalPreset").classList.remove("on");presetPendente=null;
+ msg("Preset cancelado — seus ajustes continuam como estão.");
+});
+$("btnBibliotecaSalvar").addEventListener("click",()=>{
+ const nome=(conjunto.name||"").trim()||"Conjunto sem nome";
+ const existente=biblioteca.findIndex(b=>b.name===nome);
+ const copia={name:nome,params:Object.assign({},conjunto.params)};
+ if(existente>=0)biblioteca[existente]=copia;else biblioteca.push(copia);
+ renderBiblioteca();salvarLocal();
+ msg("Conjunto “"+nome+"” salvo na biblioteca.");
+});
+$("btnReiniciar").addEventListener("click",()=>{reiniciarPlayground();msg("Posição reiniciada.");});
+$("btnPausar").addEventListener("click",e=>{
+ pausado=!pausado;
+ e.target.textContent=pausado?"▶ Continuar":"⏸ Pausar";
+});
+document.querySelectorAll("[data-toque]").forEach(el=>{
+ const chave=el.dataset.toque;
+ const liga=e=>{e.preventDefault();toque[chave]=true;};
+ const desliga=e=>{e.preventDefault();toque[chave]=false;};
+ el.addEventListener("pointerdown",liga);
+ el.addEventListener("pointerup",desliga);
+ el.addEventListener("pointerleave",desliga);
+ el.addEventListener("pointercancel",desliga);
+});
+const CODIGOS_JOGO=new Set(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space","KeyA","KeyD","KeyW","KeyS","KeyZ","KeyX","ShiftLeft","ShiftRight"]);
+window.addEventListener("keydown",e=>{
+ const alvo=e.target;
+ if(alvo&&(alvo.tagName==="INPUT"||alvo.tagName==="TEXTAREA"||alvo.tagName==="SELECT"))return;
+ if(CODIGOS_JOGO.has(e.code)){teclas.add(e.code);e.preventDefault();}
+});
+window.addEventListener("keyup",e=>{teclas.delete(e.code);});
+window.addEventListener("blur",()=>teclas.clear());
+$("btnExportar").addEventListener("click",()=>{
+ const formato=$("expFormato").value;
+ $("saida").value=formato==="projeto"?exportProject():
+  formato==="simples"?exportSimpleJSON():
+  formato==="js"?exportJS():exportMarkdown();
+ msg("Exportação gerada.");
+});
+$("btnBaixar").addEventListener("click",()=>{
+ if(!$("saida").value)$("btnExportar").click();
+ const formato=$("expFormato").value;
+ const nome=formato==="js"?"fisica.js":formato==="markdown"?"fisica.md":"physicsforge.json";
+ const blob=new Blob([$("saida").value],{type:"text/plain;charset=utf-8"});
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=nome;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),500);
+});
+$("btnCopiar").addEventListener("click",async()=>{
+ if(!$("saida").value)$("btnExportar").click();
+ try{await navigator.clipboard.writeText($("saida").value);msg("Exportação copiada.");}
+ catch(e){$("saida").select();msg("Selecione e copie o texto da saída.");}
+});
+$("btnImportar").addEventListener("click",()=>{
+ const r=importProject($("impTexto").value);
+ if(!r.ok)msg(r.error+" O conjunto atual não foi trocado.");
+});
+
+/* ---------- API pública (verificação determinística) ---------- */
+window.PhysicsForge={
+ version:"1.0.0",
+ Sim,makeWorld,PRESETS,PARAM_DEFS,
+ getParams:()=>Object.assign({},conjunto.params),
+ getSet:()=>({name:conjunto.name,params:Object.assign({},conjunto.params)}),
+ state:()=>({name:conjunto.name,editadoManualmente,biblioteca:biblioteca.length,params:Object.assign({},conjunto.params)}),
+ aplicarPreset,loadPreset:()=>aplicarPreset("aurel"),
+ setParam:definirParam,
+ medir:params=>{const m=medir(params||conjunto.params);return{teorico:m.teorico,medido:{alturaPx:m.medido.alturaPx,alturaBlocos:m.medido.alturaBlocos,tempoApice:m.medido.tempoApice,tempoAr:m.medido.tempoAr,distancia:m.medido.distancia,terminal:m.medido.terminal},tolerancias:m.tolerancias};},
+ simulateJump:params=>{const r=simulateJump(params||conjunto.params);return{alturaPx:r.alturaPx,alturaBlocos:r.alturaBlocos,tempoApice:r.tempoApice,tempoAr:r.tempoAr,distancia:r.distancia,terminal:r.terminal};},
+ exportProject,exportSimpleJSON,exportJS,exportMarkdown,importProject,
+ playgroundState:()=>simPlay.state(),
+ reiniciarPlayground,
+ pausePlayground:v=>{pausado=!!v;$("btnPausar").textContent=pausado?"▶ Continuar":"⏸ Pausar";return pausado;},
+ demoFrame,
+ liaPixels:()=>LIA_MAP.join("").split("").filter(ch=>ch!==".").length
+};
+
+/* ---------- início ---------- */
+carregarLocal();
+atualizarTudo();
+reiniciarPlayground();
+requestAnimationFrame(loopPlayground);
+</script>
+</body>
+</html>
